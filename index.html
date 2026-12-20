@@ -754,6 +754,63 @@
     body.quest-mode .title-illustration{ width:82px; }
     body.quest-mode .game-title{ font-size:2.05rem; }
   }
+
+  /* ---------- iPad縦向きで下のボタンが切れない調整 ----------
+     実機（768×1024）で配置・公開画面の下が切れていたため、
+     盤面を少し小さくし、画面の高さから上下の表示分を引いた
+     大きさを超えないようにする。あわせて上下の余白を詰める。 */
+  /* ホーム画面から開くと 100svh がステータスバーの分だけ
+     実際の表示範囲より大きくなることがあるので、小さい方に合わせる */
+  body{ height:100%; height:min(100svh,100%); }
+  .wrap{ padding:6px 12px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  .board-area{ gap:6px; }
+  .board-wrap .board-frame{
+    width:min(94vw,540px,100cqw,100cqh,max(200px,calc(100svh - 535px)));
+  }
+  .board-wrap.has-coords .board-frame{
+    width:min(94vw,540px,100cqw,calc(100cqh - 18px),max(200px,calc(100svh - 535px)));
+  }
+  #screen-setup .board-wrap .board-frame{
+    width:min(90vw,500px,100cqw,100cqh,max(200px,calc(100svh - 545px)));
+  }
+  .coords{ line-height:18px; font-size:.75rem; }
+  .hand-bar{ min-height:50px; padding:3px 12px; }
+  .pill{ padding:5px 15px; font-size:.98rem; }
+  .btn.menu-btn{ min-height:40px; padding:6px 15px; }
+  .status-bar{ margin-bottom:3px; }
+  .status-text{ font-size:1.05rem; line-height:1.45; margin-top:3px; }
+  .status-sub{ line-height:1.45; }
+  .reveal-banner{ font-size:1.3rem; line-height:1.4; margin:2px 0 7px; }
+  .controls{ margin-top:7px; }
+  .quest-goal-bar{ padding:4px 6px 4px 12px; margin-bottom:5px; }
+  .btn.qg-btn{ min-height:38px; }
+  #quest-goal-setup{ margin-bottom:6px; }
+  .setup-place-card{ padding:10px 12px; }
+  .setup-place-card .lead{ line-height:1.55; }
+  .tray-row{ margin-top:6px; min-height:0; }
+  .tray-chip{ min-height:0; min-width:64px; padding:3px 8px; }
+  .tray-chip .piece.tray-piece{ width:44px; height:48px; }
+  .tray-chip .piece.tray-piece .kanji{ font-size:23px; }
+  .tray-chip .piece.tray-piece.two .kanji{ font-size:15px; }
+  .tray-chip .pname{ font-size:.8rem; line-height:1.4; }
+  .setup-place-card .btn-row{ margin-top:10px; }
+  #btn-setup-done{ min-height:50px; padding:9px 22px; font-size:1.05rem; }
+  /* iPad縦向きの高さでは、メニューのタイトルも少しだけ小さくする */
+  @media (min-width:561px) and (min-height:901px) and (max-height:1100px){
+    .title-illustration{ width:142px; }
+    .game-title{ font-size:3.6rem; }
+    body.quest-mode .title-illustration{ width:118px; }
+    body.quest-mode .game-title{ font-size:3rem; }
+    .hero .catch{ font-size:1.12rem; }
+    .steps{ margin-top:8px; }
+    .choice{ min-height:72px; }
+    .diff{ min-height:58px; }
+  }
+  @media (max-height:560px){
+    body{ height:auto; }
+    .board-wrap .board-frame, .board-wrap.has-coords .board-frame{ width:min(94vw,540px); }
+    #screen-setup .board-wrap .board-frame{ width:min(90vw,500px); }
+  }
 </style>
 </head>
 <body>
@@ -915,7 +972,7 @@
         <div class="board-area">
           <div class="board-wrap"><div class="board-frame"><div class="board" id="setup-board" role="grid" aria-label="配置する盤"></div></div></div>
           <div class="card setup-place-card">
-            <p class="lead" style="font-size:1rem;">こまをタップして、光っているマスをタップ。<br>ドラッグでも置けるよ。</p>
+            <p class="lead" style="font-size:.95rem;">こまをタップして、光っているマスをタップ。<br>ドラッグでも置けるよ。</p>
             <div class="tray-row" id="setup-tray"></div>
             <div class="btn-row">
               <button class="btn ghost small" id="btn-back-choose" type="button">えらびなおす</button>
@@ -967,7 +1024,7 @@
     <div id="reveal-area" class="hidden">
       <p class="reveal-banner" id="reveal-text">せーの！</p>
       <div class="btn-row" style="margin-top:0;">
-        <button class="btn" id="btn-battle-start" type="button" style="font-size:1.2rem; min-height:58px; padding:11px 36px;">対戦スタート！</button>
+        <button class="btn" id="btn-battle-start" type="button" style="font-size:1.15rem; min-height:52px; padding:9px 34px;">対戦スタート！</button>
         <button class="btn ghost" id="btn-menu-reveal" type="button">← メニューに戻る</button>
       </div>
     </div>
@@ -1968,12 +2025,12 @@ function beginQuest(i){
   G.history = []; G.moveLog = []; G.lastMove = null; G.selection = null; G.winner = null;
   G.turn = 0;
   G.posKeys = [positionKey(G.state, G.turn)];
-  G._lastAction = "";
-  G.phase = "reveal";
+  // 説明の「はじめる！」でそのまま対局開始（公開画面の二度押しなし）。
+  // 目標は目標バーに、コツはステータス下に残す。
+  G._lastAction = st.tip;
+  G.phase = "battle";
   showScreen("battle");
-  $("reveal-text").textContent = "クエスト " + (i+1) + "「" + st.name + "」";
-  G._revealMsg = st.goal + " " + st.tip;
-  renderBattle(true);
+  beginTurn(true);
 }
 function setOrientation(o){
   G.orientation = o;
@@ -2295,13 +2352,21 @@ function startReveal(){
   // はじめから王手がかかっていたら、ねらわれている方から動く
   G.turn = (goteCheck && !senteCheck) ? 1 : 0;
   G.posKeys = [positionKey(G.state, G.turn)];
-  G.phase = "reveal";
-  showScreen("battle");
   var msg;
   if(senteCheck && goteCheck) msg = "王さまと玉さま、両方が ねらわれてる！先手から逃げてね。";
   else if(goteCheck) msg = playerName(1) + "の玉さまが ねらわれてる！後手から動くよ。";
   else if(senteCheck) msg = playerName(0) + "の王さまが ねらわれてる！気をつけて。";
   else msg = "こんな配置だったんだ！";
+  showScreen("battle");
+  if(G.questStage!==null){
+    // クエスト（自分で選ぶステージ）は配置が終わったらそのまま対局開始。
+    // 公開の知らせはステータス下に残す。
+    G._lastAction = msg;
+    G.phase = "battle";
+    beginTurn(true);
+    return;
+  }
+  G.phase = "reveal";
   $("reveal-text").textContent = "せーの！";
   G._revealMsg = msg;
   renderBattle(true);
@@ -2313,20 +2378,20 @@ $("btn-battle-start").addEventListener("click", function(){
 });
 
 /* ---------- 対戦 ---------- */
-function beginTurn(){
+function beginTurn(revealPop){
   G.selection = null;
   G.legal = legalMoves(G.state, G.turn, {strict:true, dropMode:"all"});
   if(G.legal.length===0){
     var inCheck = isInCheck(G.state.board, G.turn);
     endGame(1-G.turn, inCheck ? "詰み！" + kingName(G.turn) + "が逃げられなくなったよ。" :
                                "動ける手がなくなったよ。");
-    renderBattle();
+    renderBattle(revealPop);
     return;
   }
-  renderBattle();
+  renderBattle(revealPop);
   if(G.mode==="cpu" && G.turn===1){
     G.cpuThinking = true;
-    renderBattle();
+    renderBattle(revealPop);
     G.cpuTimer = setTimeout(function(){
       var move = cpuChooseMove(G.state, 1, G.difficulty);
       G.cpuThinking = false;
